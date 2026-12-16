@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ item.name }}</h1>
+{% if item.image %}<img src="{{ item.image.url }}" width="300"><br>{% endif %}
+<p>Rs. {{ item.price }} per {{ item.unit }} ({{ item.quantity }} {{ item.unit }} available)</p>
+<p>{{ item.description }}</p>
+
+{% if user.profile.role != "farmer" %}
+  {% if item.is_available and item.quantity > 0 %}
+    <form method="post" action="{% url 'orders:cart_add' item.pk %}">
+      {% csrf_token %}
+      <input type="number" name="quantity" value="1" min="1" max="{{ item.quantity }}">
+      <button>Add to cart</button>
+    </form>
+  {% else %}
+    <p><strong>Out of stock</strong></p>
+  {% endif %}
+{% endif %}
+
+<h3>Where it comes from</h3>
+<ul>
+  <li>Farm: <a href="{% url 'farm_detail' item.farmer.pk %}">{{ item.farmer.profile.farm_name }}</a>
+    {% if item.farmer.profile.is_verified %}&#10003; Verified{% endif %}</li>
+  <li>Location: {{ item.farmer.profile.farm_location }}</li>
+  {% if item.harvest_date %}<li>Harvested: {{ item.harvest_date }}</li>{% endif %}
+  {% if item.growing_method %}<li>Growing method: {{ item.growing_method }}</li>{% endif %}
+</ul>
+{% endblock %}

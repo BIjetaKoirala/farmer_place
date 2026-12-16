@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Checkout</h2>
+<ul>
+  {% for row in items %}
+    <li>{{ row.produce.name }} - {{ row.quantity }} {{ row.produce.unit }} = Rs. {{ row.subtotal }}</li>
+  {% endfor %}
+</ul>
+<p><strong>Total: Rs. {{ total }}</strong></p>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Place order</button>
+</form>
+<p><small>Payments are simulated in this prototype. No real money is charged.</small></p>
+{% endblock %}

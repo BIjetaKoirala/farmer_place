@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>My orders</h2>
+{% for order in orders %}
+  <p>
+    <a href="{% url 'orders:detail' order.pk %}">Order #{{ order.pk }}</a>
+    - Rs. {{ order.total }} - {{ order.get_status_display }} - {{ order.created_at|date:"d M Y" }}
+  </p>
+{% empty %}
+  <p>You have not placed any orders yet.</p>
+{% endfor %}
+{% endblock %}

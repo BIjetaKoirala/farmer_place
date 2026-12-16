@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Fresh produce from verified farmers</h1>
+
+<form method="get">
+  <input name="q" placeholder="Search produce" value="{{ q }}">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for value, label in categories %}
+      <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <input name="location" placeholder="Farm location" value="{{ location }}">
+  <input name="max_price" placeholder="Max price" value="{{ max_price }}">
+  <button>Filter</button>
+  <a href="{% url 'home' %}">Clear</a>
+</form>
+<hr>
+
+{% for item in items %}
+  <div style="margin-bottom:20px">
+    {% if item.image %}<img src="{{ item.image.url }}" width="160"><br>{% endif %}
+    <a href="{% url 'produce_detail' item.pk %}"><strong>{{ item.name }}</strong></a>
+    - Rs. {{ item.price }} per {{ item.unit }}<br>
+    Farm: <a href="{% url 'farm_detail' item.farmer.pk %}">{{ item.farmer.profile.farm_name }}</a>
+    &#10003; Verified
+    ({{ item.farmer.profile.farm_location }})
+  </div>
+{% empty %}
+  <p>No produce found.</p>
+{% endfor %}
+{% endblock %}

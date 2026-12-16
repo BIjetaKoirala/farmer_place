@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ farmer.profile.farm_name }}
+  {% if farmer.profile.is_verified %}<span>&#10003; Verified farm</span>{% else %}<span>(Not yet verified)</span>{% endif %}
+</h1>
+<p>Farmer: {{ farmer.username }}</p>
+<p>Location: {{ farmer.profile.farm_location }}</p>
+{% if farmer.profile.farming_practices %}<p>Farming practices: {{ farmer.profile.farming_practices }}</p>{% endif %}
+
+<h2>Produce</h2>
+{% for item in items %}
+  <div style="margin-bottom:20px">
+    {% if item.image %}<img src="{{ item.image.url }}" width="160"><br>{% endif %}
+    <a href="{% url 'produce_detail' item.pk %}"><strong>{{ item.name }}</strong></a>
+    - Rs. {{ item.price }} per {{ item.unit }}
+  </div>
+{% empty %}
+  <p>No produce listed yet.</p>
+{% endfor %}
+{% endblock %}
