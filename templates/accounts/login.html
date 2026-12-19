@@ -1,9 +1,40 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Login</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button>Login</button>
-</form>
+<div class="auth-wrap">
+  <div class="glass-card">
+    <h2>Login</h2>
+    <p class="g-sub">Welcome back. Please log in to your account.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {% if form.non_field_errors %}<div class="g-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="g-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <div class="g-input">
+            {{ field }}
+            {% if field.name == "password" %}<button type="button" class="eye" id="toggle-pass">Show</button>{% endif %}
+          </div>
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="g-submit">Login</button>
+    </form>
+    <p class="g-links"><a href="{% url 'forgot_password' %}">Forgot your password?</a></p>
+    <p class="g-links">Don't have an account? <a href="{% url 'register' %}">Register</a></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var btn = document.getElementById("toggle-pass");
+  var input = document.getElementById("id_password");
+  if (!btn || !input) return;
+  btn.addEventListener("click", function () {
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "Hide" : "Show";
+  });
+})();
+</script>
 {% endblock %}

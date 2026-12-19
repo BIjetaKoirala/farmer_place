@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h2>Chat with {{ other.username }}{% if other.profile.farm_name %} ({{ other.profile.farm_name }}){% endif %}</h2>
+  <a href="{% url 'inbox' %}">Back to inbox</a>
+</div>
+
+<div class="chat">
+  {% for m in thread_messages %}
+    <div class="bubble {% if m.sender_id == user.id %}mine{% endif %}">
+      {{ m.body|linebreaksbr }}
+      <small>{{ m.created_at|date:"d M, H:i" }}</small>
+    </div>
+  {% empty %}
+    <p class="muted">No messages yet. Say hello!</p>
+  {% endfor %}
+</div>
+
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Send</button>
+</form>
+{% endblock %}

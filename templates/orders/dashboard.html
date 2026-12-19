@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Farmer dashboard</h2>
+
+<div class="stats">
+  <div class="stat"><strong>Rs. {{ total_sales }}</strong>Total sales</div>
+  <div class="stat"><strong>{{ order_count }}</strong>Orders</div>
+  <div class="stat"><strong>{% if avg_rating %}{{ avg_rating|floatformat:1 }} / 5{% else %}-{% endif %}</strong>Average rating</div>
+</div>
+
+<div class="charts">
+  <div class="chart-card wide">
+    <h3>Sales over time</h3>
+    {% if chart_data.sales_labels %}
+      <canvas id="salesChart" height="110"></canvas>
+    {% else %}
+      <p class="muted">No sales yet.</p>
+    {% endif %}
+  </div>
+  <div class="chart-card">
+    <h3>Orders by status</h3>
+    {% if order_count %}
+      <canvas id="statusChart" height="220"></canvas>
+    {% else %}
+      <p class="muted">No orders yet.</p>
+    {% endif %}
+  </div>
+  <div class="chart-card wide">
+    <h3>Units sold per product</h3>
+    {% if produce %}
+      <canvas id="productChart" height="110"></canvas>
+    {% else %}
+      <p class="muted">No produce listed yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<h3>My produce</h3>
+<table>
+  <tr><th>Name</th><th>Price</th><th>In stock</th><th>Units sold</th><th>Status</th><th></th></tr>
+  {% for p in produce %}
+  <tr>
+    <td><a href="{% url 'produce_detail' p.pk %}">{{ p.name }}</a></td>
+    <td>Rs. {{ p.price }} / {{ p.unit }}</td>
+    <td>{{ p.quantity }} {{ p.unit }}</td>
+    <td>{{ p.units_sold|default:0 }}</td>
+    <td>{% if p.is_available %}Available{% else %}Hidden / sold out{% endif %}</td>
+    <td>
+      <a href="{% url 'produce_edit' p.pk %}">Edit</a> |
+      <a href="{% url 'produce_delete' p.pk %}">Delete</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">No produce listed yet.</td></tr>
+  {% endfor %}
+</table>
+
+<h3>Incoming orders</h3>
+{% for row in rows %}
+  <div class="order-box">
+    <strong>Order #{{ row.order.pk }}</strong> from {{ row.order.full_name }}
+    ({{ row.order.phone }}) &middot; {{ row.order.created_at|date:"d M Y" }}<br>
+    Address: {{ row.order.address }}<br>
+    Payment: {{ row.order.get_payment_method_display }}<br>
+    Status: <strong>{{ row.order.get_status_display }}</strong>
+    <ul>
+      {% for item in row.items %}
+        <li>{{ item.name }} - {{ item.quantity }} {{ item.unit }} = Rs. {{ item.subtotal }}</li>
+      {% endfor %}
+    </ul>
+    Your part of this order: Rs. {{ row.subtotal }}
+    <form method="post" action="{% url 'order_update_status' row.order.pk %}" class="actions">
+      {% csrf_token %}
+      <select name="status" style="width:auto">
+        {% for value, label in status_options %}
+          <option value="{{ value }}" {% if value == row.order.status %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button>Update status</button>
+      <a class="btn btn-light" href="{% url 'thread' row.order.buyer.pk %}">Message buyer</a>
+    </form>
+  </div>
+{% empty %}
+  <p class="muted">No orders yet.</p>
+{% endfor %}
+
+{{ chart_data|json_script:"chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === "undefined") {
+    document.querySelectorAll(".chart-card canvas").forEach(function (c) {
+      c.insertAdjacentHTML("afterend", '<p class="muted">Charts need an internet connection to load.</p>');
+      c.remove();
+    });
+    return;
+  }
+  var d = JSON.parse(document.getElementById("chart-data").textContent);
+  var green = "#2f7d32";
+
+  var sales = document.getElementById("salesChart");
+  if (sales) {
+    new Chart(sales, {
+      type: "line",
+      data: {
+        labels: d.sales_labels,
+        datasets: [{
+          label: "Sales (Rs.)",
+          data: d.sales_values,
+          borderColor: green,
+          backgroundColor: "rgba(47,125,50,0.15)",
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: "Rs." } } }
+      }
+    });
+  }
+
+  var product = document.getElementById("productChart");
+  if (product) {
+    new Chart(product, {
+      type: "bar",
+      data: {
+        labels: d.product_labels,
+        datasets: [{ label: "Units sold", data: d.product_values, backgroundColor: green }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      }
+    });
+  }
+
+  var status = document.getElementById("statusChart");
+  if (status) {
+    new Chart(status, {
+      type: "doughnut",
+      data: {
+        labels: d.status_labels,
+        datasets: [{
+          data: d.status_values,
+          backgroundColor: ["#f59e0b", "#2563eb", "#2f7d32", "#b91c1c"]
+        }]
+      },
+      options: { plugins: { legend: { position: "bottom" } } }
+    });
+  }
+})();
+</script>
+{% endblock %}

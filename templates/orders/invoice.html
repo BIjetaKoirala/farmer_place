@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  @media print {
+    .site-header, .no-print { display: none !important; }
+    body { background: #fff; }
+  }
+</style>
+
+<div class="panel">
+  <h2>Invoice</h2>
+  <p>
+    <strong>Farmer's Marketplace</strong><br>
+    Invoice for order #{{ order.pk }}<br>
+    Date: {{ order.created_at|date:"d M Y" }}
+  </p>
+  <p>
+    <strong>Billed to:</strong><br>
+    {{ order.full_name }}<br>
+    {{ order.phone }}<br>
+    {{ order.address }}
+  </p>
+
+  <table>
+    <tr><th>Item</th><th>Farm</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>
+    {% for item in order.items.all %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.farmer.profile.farm_name }}</td>
+        <td>{{ item.quantity }} {{ item.unit }}</td>
+        <td>Rs. {{ item.price }}</td>
+        <td>Rs. {{ item.subtotal }}</td>
+      </tr>
+    {% endfor %}
+    <tr><th colspan="4">Total</th><th>Rs. {{ order.total }}</th></tr>
+  </table>
+
+  <p>Payment method: {{ order.get_payment_method_display }}<br>
+     Status: {{ order.get_status_display }}</p>
+  <p class="muted">Payments are simulated in this prototype. No real money was charged.</p>
+
+  <div class="actions no-print">
+    <button onclick="window.print()">Print invoice</button>
+    <a class="btn btn-light" href="{% url 'order_detail' order.pk %}">Back to order</a>
+  </div>
+</div>
+{% endblock %}

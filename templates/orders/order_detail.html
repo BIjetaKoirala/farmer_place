@@ -1,16 +1,27 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Order #{{ order.pk }}</h2>
-<p>Status: <strong>{{ order.get_status_display }}</strong></p>
-<p>Placed: {{ order.created_at|date:"d M Y, H:i" }}</p>
-<p>Deliver to: {{ order.full_name }}, {{ order.phone }}<br>{{ order.address }}</p>
-<p>Payment: {{ order.get_payment_method_display }}</p>
+<div class="panel">
+  <h2>Order #{{ order.pk }}</h2>
+  <p>Status: <strong>{{ order.get_status_display }}</strong></p>
+  <p>Placed: {{ order.created_at|date:"d M Y, H:i" }}</p>
+  <p>Deliver to: {{ order.full_name }}, {{ order.phone }}<br>{{ order.address }}</p>
+  <p>Payment: {{ order.get_payment_method_display }}</p>
 
-<ul>
-  {% for item in order.items.all %}
-    <li>{{ item.name }} - {{ item.quantity }} {{ item.unit }} x Rs. {{ item.price }} = Rs. {{ item.subtotal }}</li>
-  {% endfor %}
-</ul>
-<p><strong>Total: Rs. {{ order.total }}</strong></p>
-<p><a href="{% url 'orders:list' %}">Back to my orders</a></p>
+  <ul>
+    {% for item in order.items.all %}
+      <li>{{ item.name }} - {{ item.quantity }} {{ item.unit }} x Rs. {{ item.price }} = Rs. {{ item.subtotal }}</li>
+    {% endfor %}
+  </ul>
+  <p><strong>Total: Rs. {{ order.total }}</strong></p>
+
+  <div class="actions">
+    <a class="btn btn-light" href="{% url 'order_invoice' order.pk %}">View invoice</a>
+    {% if order.status == "pending" %}
+      <form method="post" action="{% url 'order_cancel' order.pk %}" onsubmit="return confirm('Cancel this order?');">
+        {% csrf_token %}<button class="btn-danger">Cancel order</button>
+      </form>
+    {% endif %}
+    <a class="btn btn-light" href="{% url 'order_list' %}">Back to my orders</a>
+  </div>
+</div>
 {% endblock %}

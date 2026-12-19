@@ -49,3 +49,22 @@ class Cart:
     @property
     def total(self):
         return sum((item["subtotal"] for item in self), Decimal("0"))
+    
+
+def get_cart(request):
+    return request.session.get(SESSION_KEY, {})
+
+
+def save_cart(request, cart):
+    request.session[SESSION_KEY] = cart
+    request.session.modified = True
+
+
+def clear_cart(request):
+    request.session.pop(SESSION_KEY, None)
+    request.session.modified = True
+
+
+def cart_items(request):
+    cart = Cart(request)
+    return list(cart), cart.total

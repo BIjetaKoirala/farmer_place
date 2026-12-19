@@ -1,18 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Your cart</h1>
-{% for item in cart %}
-  <p><strong>{{ item.produce.name }}</strong>: {{ item.quantity }} {{ item.produce.unit }}, Rs. {{ item.subtotal }}</p>
-  <form method="post" action="{% url 'orders:cart_remove' item.produce.pk %}">
-    {% csrf_token %}
-    <button>Remove</button>
-  </form>
+<h2>Your cart</h2>
+{% for row in items %}
+  <div class="order-box">
+    <strong>{{ row.produce.name }}</strong>
+    - Rs. {{ row.produce.price }} per {{ row.produce.unit }}
+    <form method="post" action="{% url 'cart_update' row.produce.pk %}" class="actions">
+      {% csrf_token %}
+      <input type="number" name="quantity" value="{{ row.quantity }}" min="0" max="{{ row.produce.quantity }}" style="width:90px">
+      <button>Update</button>
+      Subtotal: Rs. {{ row.subtotal }}
+    </form>
+    <form method="post" action="{% url 'cart_remove' row.produce.pk %}">
+      {% csrf_token %}<button class="btn-light">Remove</button>
+    </form>
+  </div>
 {% empty %}
-  <p>Your cart is empty.</p>
+  <p class="muted">Your cart is empty.</p>
 {% endfor %}
-{% if cart.cart %}
-  <h3>Total: Rs. {{ cart.total }}</h3>
-  <a href="{% url 'orders:checkout' %}">Checkout</a>
+{% if items %}
+  <p><strong>Total: Rs. {{ total }}</strong></p>
+  <a class="btn" href="{% url 'checkout' %}">Proceed to checkout</a>
 {% endif %}
 <p><a href="{% url 'home' %}">Continue shopping</a></p>
 {% endblock %}

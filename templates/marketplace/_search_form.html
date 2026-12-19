@@ -1,0 +1,13 @@
+<form method="get" action="{% url 'home' %}" class="search-pill">
+    <select name="category" aria-label="Category">
+      <option value="">All categories</option>
+      {% for value, label in categories %}
+        <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <input name="q" placeholder="Search for fresh produce..." value="{{ q }}" aria-label="Search">
+    {% if location %}<input type="hidden" name="location" value="{{ location }}">{% endif %}
+    {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+    <button>Search</button>
+  </form>
+  {% if filtering %}<p><a href="{% url 'home' %}">Clear search</a></p>{% endif %}"

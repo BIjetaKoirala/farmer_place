@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review {{ farmer.profile.farm_name }}</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button>Submit review</button>
+</form>
+<p><a href="{% url 'farm_detail' farmer.pk %}">Cancel</a></p>
+{% endblock %}

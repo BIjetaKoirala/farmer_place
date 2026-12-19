@@ -34,6 +34,15 @@ class Order(models.Model):
     def __str__(self):
         return f"Order #{self.pk} by {self.buyer.username}"
 
+    def restock(self):
+        """Give the ordered quantities back to the produce listings."""
+        for item in self.items.select_related("produce"):
+            produce = item.produce
+            if produce is not None:
+                produce.quantity += item.quantity
+                produce.is_available = True
+                produce.save()
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")

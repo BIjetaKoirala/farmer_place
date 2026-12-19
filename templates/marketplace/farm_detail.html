@@ -1,20 +1,52 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>{{ farmer.profile.farm_name }}
-  {% if farmer.profile.is_verified %}<span>&#10003; Verified farm</span>{% else %}<span>(Not yet verified)</span>{% endif %}
-</h1>
-<p>Farmer: {{ farmer.username }}</p>
-<p>Location: {{ farmer.profile.farm_location }}</p>
-{% if farmer.profile.farming_practices %}<p>Farming practices: {{ farmer.profile.farming_practices }}</p>{% endif %}
+<div class="panel">
+  <h1>{{ farmer.profile.farm_name }}
+    {% if farmer.profile.is_verified %}<span class="badge">Verified farm</span>{% else %}<span class="muted">(Not yet verified)</span>{% endif %}
+  </h1>
+  {% if farmer.profile.farm_photo %}
+    <img src="{{ farmer.profile.farm_photo.url }}" alt="{{ farmer.profile.farm_name }}" style="max-width:100%;width:420px;border-radius:12px"><br>
+  {% endif %}
+  <p>Farmer: {{ farmer.username }} &middot; Location: {{ farmer.profile.farm_location }}</p>
+  {% if farmer.profile.farming_practices %}<p><strong>Farming practices:</strong> {{ farmer.profile.farming_practices }}</p>{% endif %}
+  <p>
+    Rating:
+    {% if avg_rating %}<strong>{{ avg_rating|floatformat:1 }} / 5</strong> ({{ reviews|length }} review{{ reviews|length|pluralize }})
+    {% else %}No reviews yet{% endif %}
+  </p>
+  <div class="actions">
+    {% if user.profile.role == "buyer" %}
+      <a class="btn" href="{% url 'thread' farmer.pk %}">Message this farmer</a>
+    {% endif %}
+    {% if can_review %}
+      <a class="btn btn-light" href="{% url 'review_create' farmer.pk %}">Write or edit your review</a>
+    {% endif %}
+  </div>
+</div>
 
 <h2>Produce</h2>
-{% for item in items %}
-  <div style="margin-bottom:20px">
-    {% if item.image %}<img src="{{ item.image.url }}" width="160"><br>{% endif %}
-    <a href="{% url 'produce_detail' item.pk %}"><strong>{{ item.name }}</strong></a>
-    - Rs. {{ item.price }} per {{ item.unit }}
+<div class="grid">
+  {% for item in items %}
+    <div class="card">
+      {% if item.image %}<img class="thumb" src="{{ item.image.url }}" alt="{{ item.name }}">{% else %}<div class="thumb placeholder">No photo</div>{% endif %}
+      <div class="card-body">
+        <a class="card-title" href="{% url 'produce_detail' item.pk %}">{{ item.name }}</a>
+        <div class="price">Rs. {{ item.price }} <small>per {{ item.unit }}</small></div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="muted">No produce listed yet.</p>
+  {% endfor %}
+</div>
+
+<h2>Reviews</h2>
+{% for review in reviews %}
+  <div class="order-box">
+    <strong>{{ review.rating }}/5</strong> by {{ review.buyer.username }}
+    <span class="muted">({{ review.created_at|date:"d M Y" }})</span><br>
+    {{ review.comment }}
   </div>
 {% empty %}
-  <p>No produce listed yet.</p>
+  <p class="muted">No reviews yet.</p>
 {% endfor %}
 {% endblock %}

@@ -1,9 +1,36 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Register</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button>Create account</button>
-</form>
+<div class="auth-wrap">
+  <div class="glass-card wide-card">
+    <h2>Create account</h2>
+    <p class="g-sub">Join as a buyer or as a farmer.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="g-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="g-field" {% if field.name == "farm_name" or field.name == "farm_location" %}data-farm{% endif %}>
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <div class="g-input">{{ field }}</div>
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="g-submit">Create account</button>
+    </form>
+    <p class="g-links">Already have an account? <a href="{% url 'login' %}">Login</a></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var role = document.getElementById("id_role");
+  var farmFields = document.querySelectorAll("[data-farm]");
+  function toggle() {
+    var show = role.value === "farmer";
+    farmFields.forEach(function (el) { el.style.display = show ? "" : "none"; });
+  }
+  role.addEventListener("change", toggle);
+  toggle();
+})();
+</script>
 {% endblock %}

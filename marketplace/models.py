@@ -31,3 +31,22 @@ class Produce(models.Model):
 
     def __str__(self):
         return f"{self.name} by {self.farmer.username}"
+
+
+class Review(models.Model):
+    farmer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews_received"
+    )
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews_written"
+    )
+    rating = models.PositiveSmallIntegerField(choices=[(i, str(i)) for i in range(1, 6)])
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("farmer", "buyer")
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.buyer.username} -> {self.farmer.username}: {self.rating}/5"

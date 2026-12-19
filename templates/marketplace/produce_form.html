@@ -1,9 +1,43 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>List new produce</h2>
-<form method="post" enctype="multipart/form-data">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button>Save</button>
-</form>
+<div class="form-card">
+  <h2>{{ title }}</h2>
+  <div id="price-tip" class="tip" hidden></div>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button>Save</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  var nameInput = document.getElementById("id_name");
+  var unitInput = document.getElementById("id_unit");
+  var box = document.getElementById("price-tip");
+  var timer;
+
+  function update() {
+    var name = nameInput.value.trim();
+    if (name.length < 2) { box.hidden = true; return; }
+    var url = "{% url 'price_tip' %}?name=" + encodeURIComponent(name) +
+              "&unit=" + encodeURIComponent(unitInput.value.trim());
+    fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      box.hidden = false;
+      if (!d.found) {
+        box.textContent = "No market price data yet for this item. Set your own price.";
+        return;
+      }
+      box.textContent = "Market tip: average Rs. " + d.avg + " per " + (d.unit || "unit") +
+        " (range Rs. " + d.low + " to Rs. " + d.high + ", based on " + d.count +
+        " listing" + (d.count === 1 ? "" : "s") + "). You decide your own price.";
+    });
+  }
+  function schedule() { clearTimeout(timer); timer = setTimeout(update, 300); }
+
+  nameInput.addEventListener("input", schedule);
+  unitInput.addEventListener("input", schedule);
+  update();
+})();
+</script>
 {% endblock %}

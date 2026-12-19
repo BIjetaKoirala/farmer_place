@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Messages</h2>
+{% for c in conversations %}
+  <a class="notice {% if c.unread %}unread{% endif %}" href="{% url 'thread' c.partner.pk %}">
+    <span>
+      <strong>{{ c.partner.username }}</strong>
+      {% if c.partner.profile.farm_name %}({{ c.partner.profile.farm_name }}){% endif %}
+      {% if c.unread %}<span class="count" style="background:var(--green);color:#fff">{{ c.unread }}</span>{% endif %}
+      <br><span class="muted">{{ c.last.body|truncatechars:80 }}</span>
+    </span>
+    <small>{{ c.last.created_at|date:"d M, H:i" }}</small>
+  </a>
+{% empty %}
+  <p class="muted">No messages yet. Open a farm page and click "Message this farmer" to start a chat.</p>
+{% endfor %}
+{% endblock %}

@@ -1,32 +1,145 @@
 {% extends "base.html" %}
+{% load static %}
+{% block body_class %}{% if not filtering %}home-page{% endif %}{% endblock %}
+{% block main_class %}{% if filtering %}container{% else %}home-main{% endif %}{% endblock %}
 {% block content %}
-<h1>Fresh produce from verified farmers</h1>
 
-<form method="get">
-  <input name="q" placeholder="Search produce" value="{{ q }}">
-  <select name="category">
-    <option value="">All categories</option>
-    {% for value, label in categories %}
-      <option value="{{ value }}" {% if value == category %}selected{% endif %}>{{ label }}</option>
-    {% endfor %}
-  </select>
-  <input name="location" placeholder="Farm location" value="{{ location }}">
-  <input name="max_price" placeholder="Max price" value="{{ max_price }}">
-  <button>Filter</button>
-  <a href="{% url 'home' %}">Clear</a>
-</form>
-<hr>
-
-{% for item in items %}
-  <div style="margin-bottom:20px">
-    {% if item.image %}<img src="{{ item.image.url }}" width="160"><br>{% endif %}
-    <a href="{% url 'produce_detail' item.pk %}"><strong>{{ item.name }}</strong></a>
-    - Rs. {{ item.price }} per {{ item.unit }}<br>
-    Farm: <a href="{% url 'farm_detail' item.farmer.pk %}">{{ item.farmer.profile.farm_name }}</a>
-    &#10003; Verified
-    ({{ item.farmer.profile.farm_location }})
+{% if not filtering %}
+<section class="hero" style="--hero-img:url('{% static 'img/hero.jpg' %}')">
+  <div class="hero-inner">
+    <p class="eyebrow">Direct from verified farmers in Nepal</p>
+    <h1>Fresh From Our Farms</h1>
+    <p class="hero-sub">Discover fresh, locally grown produce directly from Nepalese farmers.</p>
+    <div class="hero-actions">
+      <a class="hbtn hbtn-solid" href="#products">Shop Fresh Produce</a>
+      <a class="hbtn hbtn-ghost" href="#farmers">Explore Our Farmers</a>
+    </div>
+    {% include "marketplace/_search_form.html" %}
   </div>
-{% empty %}
-  <p>No produce found.</p>
-{% endfor %}
+</section>
+{% endif %}
+
+<section class="sec sec-cream" id="products">
+  <div class="wrap">
+    {% if filtering %}
+      <div class="sec-head">
+        <small>{% if show_all %}Everything in season{% else %}Results{% endif %}</small>
+        <h2>{% if show_all %}All produce{% else %}Search results{% endif %}</h2>
+      </div>
+      {% include "marketplace/_search_form.html" %}
+      <nav class="tabs">
+        <a class="tab {% if not category %}active{% endif %}" href="{% url 'home' %}?all=1#products">All</a>
+        {% for value, label in categories %}
+          <a class="tab {% if value == category %}active{% endif %}" href="?category={{ value }}#products">{{ label }}</a>
+        {% endfor %}
+      </nav>
+    {% else %}
+      <div class="sec-head"><small>Just picked</small><h2>Fresh From the Farm</h2></div>
+    {% endif %}
+
+    <div class="pgrid">
+      {% for item in products %}
+        <a class="pcard" href="{% url 'produce_detail' item.pk %}">
+          <div class="pimg">
+            {% if item.image %}
+              <img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+            {% else %}
+              <div class="pimg-empty">No photo</div>
+            {% endif %}
+          </div>
+          <h3 class="pname">{{ item.name }}</h3>
+          <div class="pfarm">{{ item.farmer.profile.farm_name }}{% if item.farmer.profile.farm_location %}, {{ item.farmer.profile.farm_location }}{% endif %}</div>
+          <div class="pprice">Rs. {{ item.price|floatformat:"-2" }} <small>per {{ item.unit }}</small></div>
+          <span class="plink">View details</span>
+        </a>
+      {% empty %}
+        <p class="muted">No produce found.</p>
+      {% endfor %}
+    </div>
+
+    {% if not filtering %}
+      <div class="center"><a class="btn-forest" href="{% url 'home' %}?all=1#products">View All Products</a></div>
+    {% endif %}
+  </div>
+</section>
+
+{% if not filtering %}
+<section class="sec sec-white" id="categories">
+  <div class="wrap">
+    <div class="sec-head"><small>Browse</small><h2>Shop by Category</h2></div>
+    <div class="cat-grid">
+      {% for c in category_tiles %}
+        <a class="cat-tile" href="?category={{ c.value }}#products">
+          <div class="arch">
+            {% if c.image %}<img src="{{ c.image }}" alt="{{ c.label }}" loading="lazy">{% else %}<span class="arch-letter">{{ c.label|slice:":1" }}</span>{% endif %}
+          </div>
+          <strong>{{ c.label }}</strong>
+          <span class="muted">{{ c.count }} listing{{ c.count|pluralize }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-beige" id="farmers">
+  <div class="wrap">
+    <div class="sec-head"><small>Our farmers</small><h2>Meet the People Who Grow Your Food</h2></div>
+    <div class="fgrid">
+      {% for f in farmer_cards %}
+        <a class="fcard" href="{% url 'farm_detail' f.user.pk %}">
+          <div class="fimg">
+            {% if f.image %}<img src="{{ f.image }}" alt="{{ f.profile.farm_name }}" loading="lazy">{% else %}<span class="arch-letter">{{ f.profile.farm_name|default:f.user.username|slice:":1" }}</span>{% endif %}
+          </div>
+          <h3>{{ f.profile.farm_name|default:f.user.username }}</h3>
+          <div class="pfarm">{{ f.profile.farm_location }}</div>
+          <p>{% if f.profile.bio %}{{ f.profile.bio|truncatewords:18 }}{% else %}{{ f.n }} fresh listing{{ f.n|pluralize }} grown and picked on this farm.{% endif %}</p>
+          <span class="plink">Visit farm</span>
+        </a>
+      {% empty %}
+        <p class="muted center-text">Verified farms will appear here soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-cream" id="why">
+  <div class="wrap">
+    <div class="sec-head"><small>Why shop with us</small><h2>Honest Food, Honest Prices</h2></div>
+    <div class="why">
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z"/><path d="M5 19c3-5 6-8 10-10"/></svg>
+        <h3>Fresh &amp; local</h3><p>Produce harvested close to home and listed with its harvest date.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 2 4 5"/></svg>
+        <h3>Direct from farmers</h3><p>Know the farm, the grower and the method behind everything you buy.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/></svg>
+        <h3>Backing Nepali farms</h3><p>More of your money stays with the families who grow your food.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>
+        <h3>Transparent pricing</h3><p>Compare listings against <a href="{% url 'market_prices' %}">live market prices</a>.</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div><strong>{{ farm_count }}</strong><span>Verified farms</span></div>
+      <div><strong>{{ produce_count }}</strong><span>Fresh listings</span></div>
+      <div><strong>{{ buyer_count }}</strong><span>Registered buyers</span></div>
+      <div><strong>{{ delivered_count }}</strong><span>Orders delivered</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="season" style="--season-img:url('{% static 'img/season.jpg' %}')">
+  <div class="season-inner">
+    <small>Seasonal harvest</small>
+    <h2>Celebrate the Season. Eat Fresh.</h2>
+    <p>Fruit and vegetables taste best when they are picked at their peak. See what Nepal's farms are harvesting right now.</p>
+    <a class="hbtn hbtn-solid" href="{% url 'home' %}?category=fruit#products">Shop Seasonal Fruit</a>
+  </div>
+</section>
+{% endif %}
+
 {% endblock %}

@@ -1,35 +1,122 @@
+{% load static %}
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Farmer's Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=6">
+  <link rel="stylesheet" href="{% static 'css/home.css' %}?v=1">
+  <script src="{% static 'js/site.js' %}" defer></script>
 </head>
-<body>
-  <nav>
-    <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'orders:cart' %}">Cart</a>
-    {% if user.is_authenticated %}
-      {% if user.profile.role == "farmer" %}
-        <a href="{% url 'produce_create' %}">Add produce</a>
-      {% elif user.profile.role == "buyer" %}
-        <a href="{% url 'orders:list' %}">My orders</a>
+<body class="{% block body_class %}{% endblock %}">
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="{% url 'home' %}">Farmer's Marketplace</a>
+
+    <nav class="main-links" id="main-links">
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'home' %}#products">Shop</a>
+      <a href="{% url 'home' %}#categories">Categories</a>
+      <a href="{% url 'home' %}#farmers">Our Farmers</a>
+      <a href="{% url 'home' %}#why">About Us</a>
+      <a href="{% url 'market_prices' %}">Market prices</a>
+    </nav>
+
+    <div class="actions-right">
+      {% if user.profile.role != "farmer" %}
+        <a class="icon-link" href="{% url 'cart' %}" title="Cart" aria-label="Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/></svg>
+          {% if cart_count %}<span class="icon-badge">{{ cart_count }}</span>{% endif %}
+        </a>
       {% endif %}
-      Hi, {{ user.username }} ({{ user.profile.role }})
-      <form method="post" action="{% url 'logout' %}" style="display:inline">
-        {% csrf_token %}<button>Logout</button>
-      </form>
-    {% else %}
-      <a href="{% url 'login' %}">Login</a>
-      <a href="{% url 'register' %}">Register</a>
-    {% endif %}
-  </nav>
-  <hr>
+
+      {% if user.is_authenticated %}
+        <a class="icon-link" href="{% url 'notification_list' %}" title="Notifications" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          {% if unread_notifications %}<span class="icon-badge">{{ unread_notifications }}</span>{% endif %}
+        </a>
+        <details class="menu">
+          <summary>{{ user.username }}</summary>
+          <div class="menu-panel">
+            {% if user.profile.role %}
+              <div class="menu-role">Signed in as {{ user.profile.role }}</div>
+              {% if user.profile.role == "farmer" %}
+                <a href="{% url 'produce_create' %}">Add produce</a>
+                <a href="{% url 'farmer_dashboard' %}">Dashboard</a>
+              {% elif user.profile.role == "buyer" %}
+                <a href="{% url 'order_list' %}">My orders</a>
+              {% endif %}
+              <a href="{% url 'inbox' %}">Messages{% if unread_messages %} <span class="count">{{ unread_messages }}</span>{% endif %}</a>
+              <a href="{% url 'profile_edit' %}">Profile</a>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}<button>Logout</button>
+            </form>
+          </div>
+        </details>
+      {% else %}
+        <a class="plain-link" href="{% url 'register' %}">Register</a>
+        <a class="btn" href="{% url 'login' %}">Login</a>
+      {% endif %}
+
+      <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="main-links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="{% block main_class %}container{% endblock %}">
   {% if messages %}
-    <ul>
-      {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    <ul class="flash">
+      {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
     </ul>
   {% endif %}
   {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a class="brand" href="{% url 'home' %}">Farmer's Marketplace</a>
+      <p>Fresh produce from Nepalese farmers, straight to your kitchen. No middlemen, just honest food.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <a href="{% url 'home' %}">Home</a>
+      <a href="{% url 'home' %}#products">Shop</a>
+      <a href="{% url 'home' %}#farmers">Our Farmers</a>
+      <a href="{% url 'market_prices' %}">Market prices</a>
+    </div>
+    <div>
+      <h4>Categories</h4>
+      <a href="{% url 'home' %}?category=vegetable#products">Vegetables</a>
+      <a href="{% url 'home' %}?category=fruit#products">Fruit</a>
+      <a href="{% url 'home' %}?category=grain#products">Grain</a>
+      <a href="{% url 'home' %}?category=dairy#products">Dairy</a>
+      <a href="{% url 'home' %}?category=other#products">Other</a>
+    </div>
+    <div>
+      <h4>For farmers</h4>
+      {% if user.profile.role == "farmer" %}
+        <a href="{% url 'produce_create' %}">List new produce</a>
+        <a href="{% url 'farmer_dashboard' %}">Dashboard</a>
+      {% else %}
+        <a href="{% url 'register' %}">Register as a farmer</a>
+        <a href="{% url 'login' %}">Seller login</a>
+      {% endif %}
+      <h4 class="foot-gap">Contact</h4>
+      <span>Nepal</span>
+      {# Add your email / phone / social links here, e.g. <a href="mailto:you@example.com">you@example.com</a> #}
+    </div>
+  </div>
+  <div class="foot-bottom">
+    &copy; Farmer's Marketplace &middot; Supporting SDG 2 (Zero Hunger) and SDG 8 (Decent Work and Economic Growth)
+  </div>
+</footer>
 </body>
 </html>

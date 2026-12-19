@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Market prices</h2>
+<p class="muted">Average prices from current listings by verified farmers.</p>
+<table>
+  <tr><th>Produce</th><th>Unit</th><th>Average</th><th>Lowest</th><th>Highest</th><th>Listings</th></tr>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.item|capfirst }}</td>
+      <td>{{ r.unit }}</td>
+      <td>Rs. {{ r.avg|floatformat:2 }}</td>
+      <td>Rs. {{ r.low }}</td>
+      <td>Rs. {{ r.high }}</td>
+      <td>{{ r.listings }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">No listings yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
