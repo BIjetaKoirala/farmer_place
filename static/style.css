@@ -267,3 +267,21 @@ a.product .card-title { display: block; margin-bottom: 4px; color: var(--ink); }
   .search-pill select { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
   .search-pill button { padding: 14px 28px; width: 100%; }
 }
+
+/* ---------- Profile edit page ---------- */
+.pf-head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin: 32px 0 40px; }
+.pf-logo { width: 112px; height: 112px; flex: none; border-radius: 50%; background: #fff; border: 3px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 3rem; color: var(--forest-b); }
+.pf-logo img { width: 100%; height: 100%; object-fit: contain; }
+.pf-title { flex: 1; min-width: 220px; }
+main.container .pf-title h1 { margin: 0 0 4px; }
+.pf-meta { color: var(--muted); font-size: .92rem; }
+.pf-card { max-width: 640px; background: #fff; border: 1px solid var(--line); padding: 36px; margin-bottom: 56px; }
+.pf-card h2 { font-family: var(--serif); font-weight: 500; color: var(--forest); font-size: 1.8rem; margin: 0 0 24px; }
+.pf-field { margin-bottom: 20px; }
+.pf-field label { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.pf-field input[type=file] { padding: 8px 0; border: 0; background: none; }
+.pf-field .errorlist { margin-bottom: 4px; }
+@media (max-width: 600px) { .pf-card { padding: 22px; } }
+
+.promo { display: inline-block; margin: 0 0 18px; padding: 8px 20px; border: 1px solid var(--gold); color: var(--gold); letter-spacing: .14em; text-transform: uppercase; font-size: .8rem; font-weight: 600; }
+.promo-note { margin-top: 16px; font-size: .78rem; opacity: .8; }

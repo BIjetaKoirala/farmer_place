@@ -1,4 +1,5 @@
 from django.contrib import messages
+from .emails import send_order_placed
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
@@ -11,6 +12,8 @@ from marketplace.models import Produce
 from .cart import cart_items, clear_cart, get_cart, save_cart
 from .forms import CheckoutForm
 from .models import Order, OrderItem
+from .promo import apply_promo
+from .emails import send_order_placed
 
 
 
@@ -50,8 +53,8 @@ def cart_detail(request):
     if _farmers_cannot_shop(request):
         return redirect("home")
     items, total = cart_items(request)
-    return render(request, "orders/cart.html", {"items": items, "total": total})
-
+    items, total, discount = apply_promo(items)
+    return render(request, "orders/cart.html", {"items": items, "total": total, "discount": discount})
 
 @require_POST
 def cart_update(request, pk):
@@ -98,6 +101,7 @@ def checkout(request):
     if not items:
         messages.error(request, "Your cart is empty.")
         return redirect("cart")
+    items, total, discount = apply_promo(items)
 
     form = CheckoutForm(request.POST or None, initial={"phone": profile.phone})
     if request.method == "POST" and form.is_valid():
@@ -116,6 +120,7 @@ def checkout(request):
                     name=p.name,
                     price=p.price,
                     quantity=row["quantity"],
+                    free_quantity=row["free_qty"],
                     unit=p.unit,
                 )
                 farmers[p.farmer_id] = p.farmer
@@ -125,6 +130,9 @@ def checkout(request):
                     p.is_available = False
                 p.save()
         clear_cart(request)
+        clear_cart(request)
+        send_order_placed(order)
+        
         notify(
             request.user,
             f"Your order #{order.pk} was placed (Rs. {order.total}). The farmer will confirm it soon.",
@@ -138,9 +146,7 @@ def checkout(request):
             )
         messages.success(request, f"Order #{order.pk} placed successfully.")
         return redirect("order_detail", pk=order.pk)
-    return render(request, "orders/checkout.html", {"form": form, "items": items, "total": total})
-
-
+    return render(request, "orders/checkout.html", {"form": form, "items": items, "total": total, "discount": discount})
 @login_required
 def order_list(request):
     if _farmers_cannot_shop(request):

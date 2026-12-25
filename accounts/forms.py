@@ -54,19 +54,20 @@ class RegisterForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     FARM_FIELDS = [
         "farm_name", "farm_location", "farming_practices",
-        "farm_photo", "verification_document",
+        "farm_logo", "farm_photo", "verification_document",
     ]
 
     class Meta:
         model = Profile
         fields = ["phone"] + [
             "farm_name", "farm_location", "farming_practices",
-            "farm_photo", "verification_document",
+            "farm_logo", "farm_photo", "verification_document",
         ]
         widgets = {"farming_practices": forms.Textarea(attrs={"rows": 4})}
         help_texts = {
             "verification_document": "Upload a land certificate, farmer ID or similar proof. Only the admin can review it.",
             "farming_practices": "Tell buyers how you grow your produce (for example organic, no synthetic pesticides).",
+            "farm_logo": "A square PNG or JPG works best. It appears on your farm card and farm page.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -80,7 +81,6 @@ class ProfileForm(forms.ModelForm):
         if self.instance.role == "farmer" and not data.get("farm_name"):
             self.add_error("farm_name", "Farmers must enter a farm name.")
         return data
-
 
 class MessageForm(forms.ModelForm):
     class Meta:

@@ -11,9 +11,9 @@ from orders.models import Order, OrderItem
 
 from accounts.notifications import notify
 
-
+from .models import Produce, ReferencePrice, Review
 from .forms import ProduceForm, ReviewForm
-from .models import Produce, Review
+
 
 
 def home(request):
@@ -64,17 +64,21 @@ def home(request):
             .annotate(n=Count("produce"))
             .order_by("-n", "-date_joined")[:4]
         )
+        
         for u in farmers:
             sample = base.filter(farmer=u).exclude(image="").first()
+            photo = u.profile.farm_photo.url if u.profile.farm_photo else ""
+            logo = u.profile.farm_logo.url if u.profile.farm_logo else ""
             farmer_cards.append(
                 {
                     "user": u,
                     "profile": u.profile,
                     "n": u.n,
-                    "image": sample.image.url if sample else "",
+                    "image": photo or (sample.image.url if sample else ""),
+                    "logo": logo,
                 }
             )
-
+                    
     context = {
         "items": items,
         "products": items if filtering else items[:4],
@@ -225,11 +229,32 @@ def price_tip(request):
 
 
 def market_prices(request):
-    rows = (
+    rows = list(
         Produce.objects.filter(is_available=True, farmer__profile__is_verified=True)
         .annotate(item=Lower("name"))
         .values("item", "unit")
         .annotate(avg=Avg("price"), low=Min("price"), high=Max("price"), listings=Count("id"))
         .order_by("item")
     )
-    return render(request, "marketplace/market_prices.html", {"rows": rows})
+    refs = {
+        (r.name.strip().lower(), r.unit.strip().lower()): r
+        for r in ReferencePrice.objects.all()
+    }
+    cheaper = compared = 0
+    for row in rows:
+        ref = refs.get((row["item"], row["unit"].strip().lower()))
+        row["ref"] = ref
+        if ref and ref.price:
+            ours, theirs = float(row["avg"]), float(ref.price)
+            row["diff"] = round(abs(theirs - ours), 2)
+            row["pct"] = round(abs(theirs - ours) / theirs * 100)
+            row["is_lower"] = ours < theirs
+            row["is_higher"] = ours > theirs
+            compared += 1
+            if ours < theirs:
+                cheaper += 1
+    return render(
+        request,
+        "marketplace/market_prices.html",
+        {"rows": rows, "compared": compared, "cheaper": cheaper},
+    )

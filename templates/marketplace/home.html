@@ -86,15 +86,16 @@
     <div class="sec-head"><small>Our farmers</small><h2>Meet the People Who Grow Your Food</h2></div>
     <div class="fgrid">
       {% for f in farmer_cards %}
-        <a class="fcard" href="{% url 'farm_detail' f.user.pk %}">
-          <div class="fimg">
-            {% if f.image %}<img src="{{ f.image }}" alt="{{ f.profile.farm_name }}" loading="lazy">{% else %}<span class="arch-letter">{{ f.profile.farm_name|default:f.user.username|slice:":1" }}</span>{% endif %}
-          </div>
-          <h3>{{ f.profile.farm_name|default:f.user.username }}</h3>
-          <div class="pfarm">{{ f.profile.farm_location }}</div>
-          <p>{% if f.profile.bio %}{{ f.profile.bio|truncatewords:18 }}{% else %}{{ f.n }} fresh listing{{ f.n|pluralize }} grown and picked on this farm.{% endif %}</p>
-          <span class="plink">Visit farm</span>
-        </a>
+      <a class="fcard" href="{% url 'farm_detail' f.user.pk %}">
+        <div class="fimg">
+          {% if f.image %}<img src="{{ f.image }}" alt="{{ f.profile.farm_name }}" loading="lazy">{% else %}<span class="arch-letter">{{ f.profile.farm_name|default:f.user.username|slice:":1" }}</span>{% endif %}
+          {% if f.logo %}<span class="flogo"><img src="{{ f.logo }}" alt="" loading="lazy"></span>{% endif %}
+        </div>
+        <h3>{{ f.profile.farm_name|default:f.user.username }}</h3>
+        <div class="pfarm">{{ f.profile.farm_location }}</div>
+        <p>{% if f.profile.farming_practices %}{{ f.profile.farming_practices|truncatewords:18 }}{% else %}{{ f.n }} fresh listing{{ f.n|pluralize }} grown and picked on this farm.{% endif %}</p>
+        <span class="plink">Visit farm</span>
+      </a>
       {% empty %}
         <p class="muted center-text">Verified farms will appear here soon.</p>
       {% endfor %}
@@ -136,8 +137,10 @@
   <div class="season-inner">
     <small>Seasonal harvest</small>
     <h2>Celebrate the Season. Eat Fresh.</h2>
-    <p>Fruit and vegetables taste best when they are picked at their peak. See what Nepal's farms are harvesting right now.</p>
+    <span class="promo">Buy 2 kg, get 1 kg free</span>
+    <p>Fruit and vegetables taste best when they are picked at their peak. Order seasonal fruit now and get every third kilo on us.</p>
     <a class="hbtn hbtn-solid" href="{% url 'home' %}?category=fruit#products">Shop Seasonal Fruit</a>
+    <div class="promo-note">Offer applies to fruit sold per kg.</div>
   </div>
 </section>
 {% endif %}

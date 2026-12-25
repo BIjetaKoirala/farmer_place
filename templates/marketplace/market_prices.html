@@ -1,20 +1,41 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Market prices</h2>
-<p class="muted">Average prices from current listings by verified farmers.</p>
+<h1>Market prices</h1>
+<p>Average prices from current listings by verified farmers, compared with local market prices where we have a reference.</p>
+{% if compared %}
+  <p class="muted">Compared with local market prices: {{ cheaper }} of {{ compared }} item{{ compared|pluralize }} cheaper here.</p>
+{% endif %}
 <table>
-  <tr><th>Produce</th><th>Unit</th><th>Average</th><th>Lowest</th><th>Highest</th><th>Listings</th></tr>
-  {% for r in rows %}
+  <thead>
     <tr>
-      <td>{{ r.item|capfirst }}</td>
-      <td>{{ r.unit }}</td>
-      <td>Rs. {{ r.avg|floatformat:2 }}</td>
-      <td>Rs. {{ r.low }}</td>
-      <td>Rs. {{ r.high }}</td>
-      <td>{{ r.listings }}</td>
+      <th>Produce</th><th>Unit</th><th>Our average</th><th>Market price</th>
+      <th>Difference</th><th>Lowest</th><th>Highest</th><th>Listings</th>
     </tr>
-  {% empty %}
-    <tr><td colspan="6">No listings yet.</td></tr>
-  {% endfor %}
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.item|capfirst }}</td>
+      <td>{{ row.unit }}</td>
+      <td>Rs. {{ row.avg|floatformat:"-2" }}</td>
+      <td>
+        {% if row.ref %}Rs. {{ row.ref.price|floatformat:"-2" }}
+          <br><small class="muted">{{ row.ref.source }}, {{ row.ref.updated_at|date:"d M Y" }}</small>
+        {% else %}<span class="muted">No reference</span>{% endif %}
+      </td>
+      <td>
+        {% if row.is_lower %}<span class="tag-low">Rs. {{ row.diff|floatformat:"-2" }} lower ({{ row.pct }}%)</span>
+        {% elif row.is_higher %}<span class="tag-high">Rs. {{ row.diff|floatformat:"-2" }} higher ({{ row.pct }}%)</span>
+        {% elif row.ref %}<span class="muted">Same price</span>
+        {% else %}<span class="muted">-</span>{% endif %}
+      </td>
+      <td>Rs. {{ row.low|floatformat:"-2" }}</td>
+      <td>Rs. {{ row.high|floatformat:"-2" }}</td>
+      <td>{{ row.listings }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" class="muted">No listings yet.</td></tr>
+    {% endfor %}
+  </tbody>
 </table>
 {% endblock %}

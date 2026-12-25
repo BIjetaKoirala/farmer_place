@@ -50,3 +50,21 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.buyer.username} -> {self.farmer.username}: {self.rating}/5"
+
+
+class ReferencePrice(models.Model):
+    name = models.CharField(max_length=120)
+    unit = models.CharField(max_length=20, default="kg")
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    source = models.CharField(
+        max_length=160, blank=True,
+        help_text="Where this price comes from, for example the published wholesale market rate.",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ("name", "unit")
+        ordering = ["name"]
+
+    def __str__(self):
+        return f"{self.name}: Rs. {self.price} per {self.unit}"

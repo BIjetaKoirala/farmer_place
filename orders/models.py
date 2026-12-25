@@ -54,11 +54,15 @@ class OrderItem(models.Model):
     name = models.CharField(max_length=120)
     price = models.DecimalField(max_digits=8, decimal_places=2)
     quantity = models.PositiveIntegerField()
+    free_quantity = models.PositiveIntegerField(default=0)
     unit = models.CharField(max_length=20)
 
     @property
     def subtotal(self):
-        return self.price * self.quantity
+        return self.price * (self.quantity - self.free_quantity)
 
     def __str__(self):
         return f"{self.quantity} x {self.name}"
+
+
+from . import signals  

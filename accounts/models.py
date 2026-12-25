@@ -18,6 +18,7 @@ class Profile(models.Model):
     farm_location = models.CharField(max_length=255, blank=True)
     farming_practices = models.TextField(blank=True)
     farm_photo = models.ImageField(upload_to="farms/", blank=True)
+    farm_logo = models.ImageField(upload_to="logos/", blank=True)
     verification_document = models.FileField(upload_to="verification/", blank=True)
     is_verified = models.BooleanField(default=False)
 

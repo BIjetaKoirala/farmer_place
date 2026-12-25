@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="pf-head">
+  <div class="pf-logo">
+    {% if profile.farm_logo %}
+      <img src="{{ profile.farm_logo.url }}" alt="{{ profile.farm_name }} logo">
+    {% else %}
+      <span>{{ profile.farm_name|default:user.username|slice:":1" }}</span>
+    {% endif %}
+  </div>
+  <div class="pf-title">
+    <h1>{% if profile.role == "farmer" %}{{ profile.farm_name|default:user.username }}{% else %}{{ user.username }}{% endif %}</h1>
+    <div class="pf-meta">
+      {% if profile.role == "farmer" %}
+        {% if profile.farm_location %}{{ profile.farm_location }} &middot; {% endif %}
+        {% if profile.is_verified %}<span class="fd-badge">Verified farm</span>{% else %}<span class="muted">Awaiting verification</span>{% endif %}
+      {% else %}
+        Buyer account
+      {% endif %}
+    </div>
+  </div>
+  {% if profile.role == "farmer" %}
+    <a class="fd-ghost" href="{% url 'farm_detail' user.pk %}">View public farm page</a>
+  {% endif %}
+</section>
+
+<section class="pf-card">
+  <h2>{% if profile.role == "farmer" %}Edit farm profile{% else %}Edit profile{% endif %}</h2>
+  <form method="post" enctype="multipart/form-data" class="pf-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="pf-field">
+        {{ field.errors }}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn-forest">Save profile</button>
+  </form>
+</section>
+{% endblock %}
